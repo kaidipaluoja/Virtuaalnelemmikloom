@@ -25,3 +25,7 @@ Tegevus: logi.yml
 ## 25.11.2026 13:02 UTC
 Autor: kaidipaluoja
 Tegevus: Update README.md
+
+## 02.12.2026 08:20 UTC
+Autor: kaidipaluoja
+Tegevus: Create AGENTS.md
