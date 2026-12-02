@@ -1059,3 +1059,24 @@ try {
 </script>
 </body>
 </html>
+
+// Lemmiklooma nime muutmise funktsioon
+$("changeName").onclick = () => {
+  const uusNimi = prompt(
+    "Sisesta lemmiklooma uus nimi:",
+    data.name
+  );
+
+  if (uusNimi === null) return;
+
+  const nimi = uusNimi.trim();
+
+  if (nimi.length === 0 || nimi.length > 20) {
+    alert("Nimi peab olema 1–20 tähemärki pikk!");
+    return;
+  }
+
+  data.name = nimi;
+  update();
+  message("Lemmiklooma uus nimi on " + nimi + "!");
+};
