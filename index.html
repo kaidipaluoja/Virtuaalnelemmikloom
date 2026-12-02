@@ -2,232 +2,1060 @@
 <!DOCTYPE html>
 <html lang="et">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Minu virtuaalne lemmikloom</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #fff0f6;
-      text-align: center;
-      padding: 20px;
-      color: #4b3040;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minu 3D lemmikloom</title>
 
-    .kast {
-      background: white;
-      max-width: 430px;
-      margin: 30px auto;
-      padding: 25px;
-      border-radius: 20px;
-      box-shadow: 0 4px 15px #e7c9d5;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    h1 { color: #d94f91; }
+body {
+  margin: 0;
+  padding: 18px;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #ffe2ee, #e8e4ff);
+  color: #49364b;
+  min-height: 100vh;
+}
 
-    .loom {
-      font-size: 100px;
-      margin: 20px;
-    }
+.game {
+  max-width: 650px;
+  margin: auto;
+  padding: 22px;
+  background: white;
+  border-radius: 25px;
+  box-shadow: 0 8px 30px #b97fa044;
+}
 
-    button {
-      background: #ef76ad;
-      color: white;
-      border: none;
-      padding: 12px 16px;
-      margin: 5px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 16px;
-    }
+h1 { color: #d84e92; }
+h2 { margin: 12px 0; }
 
-    button:hover { background: #cf4f8b; }
+button {
+  background: #e76da8;
+  color: white;
+  border: none;
+  padding: 12px 17px;
+  margin: 5px;
+  border-radius: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
 
-    input {
-      padding: 12px;
-      border: 1px solid #ccc;
-      border-radius: 10px;
-      font-size: 16px;
-    }
+button:hover:not(:disabled) {
+  background: #c94b88;
+}
 
-    .rida {
-      text-align: left;
-      margin: 16px 0;
-    }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-    progress {
-      width: 100%;
-      height: 22px;
-      accent-color: #ef76ad;
-    }
+input {
+  padding: 12px;
+  border: 1px solid #dcb4cb;
+  border-radius: 10px;
+  font-size: 16px;
+  max-width: 90%;
+}
 
-    #teade {
-      font-weight: bold;
-      color: #b33a74;
-      min-height: 25px;
-    }
+.hidden { display: none; }
 
-    .peidetud { display: none; }
-  </style>
+#scene3d {
+  width: 100%;
+  height: 370px;
+  background: #f9e6f0;
+  border-radius: 20px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+#scene3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stat {
+  text-align: left;
+  margin: 13px 0;
+}
+
+.stat label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+progress {
+  width: 100%;
+  height: 19px;
+  accent-color: #ef79ae;
+}
+
+.coins {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+#message {
+  min-height: 30px;
+  font-weight: bold;
+  color: #ae3474;
+}
+
+.shop {
+  padding: 15px;
+  margin-top: 20px;
+  background: #fff0f7;
+  border-radius: 16px;
+}
+
+.small {
+  font-size: 13px;
+  color: #806b7c;
+}
+
+@media (max-width: 500px) {
+  h1 { font-size: 26px; }
+  .game { padding: 15px; }
+  #scene3d { height: 310px; }
+}
+</style>
 </head>
+
 <body>
+<div class="game">
+  <h1>🐾 Minu 3D lemmikloom</h1>
 
-  <div class="kast">
-    <h1>🐾 Virtuaalne lemmikloom</h1>
+  <div id="start">
+    <h2>Vali oma lemmikloom!</h2>
+    <button id="catButton">🐱 Kass</button>
+    <button id="dogButton">🐶 Koer</button>
+    <p id="chosen">Valitud: kass</p>
 
-    <div id="algus">
-      <h2>Vali endale loom!</h2>
-      <button onclick="vali('kass')">🐱 Kass</button>
-      <button onclick="vali('koer')">🐶 Koer</button>
+    <input id="petName" maxlength="20"
+      placeholder="Lemmiklooma nimi">
 
-      <p id="valik">Valitud: kass</p>
-
-      <input id="nimi" maxlength="20"
-             placeholder="Lemmiklooma nimi">
-
-      <p>
-        <button onclick="alusta()">Alusta mängu</button>
-      </p>
-    </div>
-
-    <div id="mang" class="peidetud">
-      <h2 id="loomaNimi"></h2>
-      <div id="pilt" class="loom">🐱</div>
-
-      <div class="rida">
-        Kõhutäis: <span id="toitArv"></span>%
-        <progress id="toit" max="100"></progress>
-      </div>
-
-      <div class="rida">
-        Tuju: <span id="tujuArv"></span>%
-        <progress id="tuju" max="100"></progress>
-      </div>
-
-      <div class="rida">
-        Energia: <span id="energiaArv"></span>%
-        <progress id="energia" max="100"></progress>
-      </div>
-
-      <button onclick="toida()">🍎 Toida</button>
-      <button onclick="mangi()">🎾 Mängi</button>
-      <button onclick="maga()">💤 Maga</button>
-
-      <p id="teade"></p>
-
-      <button onclick="uusMang()">🔄 Uus mäng</button>
-    </div>
+    <p><button id="startButton">Alusta mängu</button></p>
   </div>
 
-  <script>
-    let loom = "kass";
-    let nimi = "";
-    let toit = 70;
-    let tuju = 70;
-    let energia = 70;
+  <div id="play" class="hidden">
+    <h2 id="nameTitle"></h2>
 
-    function vali(uusLoom) {
-      loom = uusLoom;
-      document.getElementById("valik").textContent =
-        "Valitud: " + loom;
+    <div id="scene3d"></div>
+    <p class="small">
+      Pööra looma hiire või sõrmega.
+    </p>
+
+    <div class="stat">
+      <label>Kõhutäis <span id="foodText">70%</span></label>
+      <progress id="foodBar" max="100" value="70"></progress>
+    </div>
+
+    <div class="stat">
+      <label>Tuju <span id="moodText">70%</span></label>
+      <progress id="moodBar" max="100" value="70"></progress>
+    </div>
+
+    <div class="stat">
+      <label>Energia <span id="energyText">70%</span></label>
+      <progress id="energyBar" max="100" value="70"></progress>
+    </div>
+
+    <div class="stat">
+      <label>Puhtus <span id="cleanText">70%</span></label>
+      <progress id="cleanBar" max="100" value="70"></progress>
+    </div>
+
+    <p class="coins">
+      🪙 Mündid: <span id="coins">0</span>
+    </p>
+
+    <div id="actions">
+      <button id="feed">🍎 Toida</button>
+      <button id="game">🎾 Mängi</button>
+      <button id="sleep">💤 Maga</button>
+      <button id="pet">❤️ Silita</button>
+      <button id="wash">🛁 Pese</button>
+    </div>
+
+    <p id="message" aria-live="polite">
+      Tere tulemast!
+    </p>
+
+    <div class="shop">
+      <h2>🛍️ Lemmikloomapood</h2>
+      <p>Osta kogutud müntide eest loomale müts!</p>
+      <button id="buyHat">🎩 Osta müts (20 🪙)</button>
+      <button id="toggleHat">🎩 Pane müts pähe / võta ära</button>
+    </div>
+
+    <p>
+      <button id="restart">🔄 Uus mäng</button>
+    </p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from
+  "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
+// ---------------------------------
+// Mängu salvestamine
+// ---------------------------------
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(100, x));
+const KEY = "minu3dLemmikloom";
+
+const defaultData = {
+  animal: "cat",
+  name: "",
+  food: 70,
+  mood: 70,
+  energy: 70,
+  clean: 70,
+  coins: 0,
+  hatOwned: false,
+  hatOn: false
+};
+
+let data = { ...defaultData };
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+function update() {
+  $("nameTitle").textContent = data.name;
+  $("coins").textContent = data.coins;
+
+  for (const key of ["food", "mood", "energy", "clean"]) {
+    $(key + "Text").textContent = data[key] + "%";
+    $(key + "Bar").value = data[key];
+  }
+
+  $("buyHat").disabled = data.hatOwned;
+  $("buyHat").textContent = data.hatOwned
+    ? "✅ Müts ostetud"
+    : "🎩 Osta müts (20 🪙)";
+
+  $("toggleHat").disabled = !data.hatOwned;
+
+  if (hat) {
+    hat.visible = data.hatOwned && data.hatOn;
+  }
+
+  save();
+}
+
+// ---------------------------------
+// Three.js ja 3D-muutujad
+// ---------------------------------
+let scene, camera, renderer;
+let character, head, tail, hat, mouth;
+let eyes = [];
+let bowl, foodPieces = [], ballObject, bed;
+let hearts = [], bubbles = [];
+
+let initialized = false;
+let angle = 0;
+let dragging = false;
+let previousX = 0;
+let currentAction = null;
+
+const area = $("scene3d");
+
+function material(color, options = {}) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.75,
+    ...options
+  });
+}
+
+function sphere(group, color, x, y, z, sx, sy, sz) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 24, 18),
+    material(color)
+  );
+
+  mesh.position.set(x, y, z);
+  mesh.scale.set(sx, sy, sz);
+  group.add(mesh);
+  return mesh;
+}
+
+function cylinder(group, color, rt, rb, h, x, y, z) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(rt, rb, h, 32),
+    material(color)
+  );
+  mesh.position.set(x, y, z);
+  group.add(mesh);
+  return mesh;
+}
+
+function curveLine(group, color, points, width = 0.015) {
+  const path = new THREE.CatmullRomCurve3(
+    points.map(p => new THREE.Vector3(...p))
+  );
+
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(path, 20, width, 8, false),
+    material(color)
+  );
+
+  group.add(mesh);
+  return mesh;
+}
+
+// ---------------------------------
+// 3D-kassi ja 3D-koera loomine
+// ---------------------------------
+function createAnimal() {
+  character = new THREE.Group();
+  scene.add(character);
+
+  const isCat = data.animal === "cat";
+  const fur = isCat ? 0xf6a052 : 0xc98d5d;
+  const dark = isCat ? 0xb86c35 : 0x805038;
+  const cream = 0xffe6ca;
+  const pink = 0xf498ac;
+
+  // Keha ja kõht
+  sphere(character, fur, 0, 0.92, 0,
+    0.65, 0.82, 0.55);
+
+  sphere(character, cream, 0, 0.90, 0.48,
+    0.36, 0.47, 0.12);
+
+  // Jalad ja käpad
+  for (const x of [-0.42, 0.42]) {
+    sphere(character, fur, x, 0.32, 0.14,
+      0.28, 0.35, 0.30);
+  }
+
+  for (const x of [-0.34, 0.34]) {
+    sphere(character, fur, x, 0.22, 0.47,
+      0.22, 0.27, 0.25);
+
+    for (const dx of [-0.09, 0, 0.09]) {
+      sphere(character, cream, x + dx, 0.11, 0.68,
+        0.055, 0.05, 0.03);
     }
+  }
 
-    function alusta() {
-      nimi = document.getElementById("nimi").value.trim();
+  // Pea
+  head = new THREE.Group();
+  head.position.set(0, 1.73, 0.24);
+  character.add(head);
 
-      if (nimi === "") {
-        alert("Pane loomale nimi!");
-        return;
-      }
+  sphere(head, fur, 0, 0, 0,
+    0.75, 0.64, 0.62);
 
-      document.getElementById("algus").classList.add("peidetud");
-      document.getElementById("mang").classList.remove("peidetud");
-
-      uuenda();
-    }
-
-    function uuenda() {
-      document.getElementById("loomaNimi").textContent = nimi;
-      document.getElementById("pilt").textContent =
-        loom === "kass" ? "🐱" : "🐶";
-
-      document.getElementById("toit").value = toit;
-      document.getElementById("tuju").value = tuju;
-      document.getElementById("energia").value = energia;
-
-      document.getElementById("toitArv").textContent = toit;
-      document.getElementById("tujuArv").textContent = tuju;
-      document.getElementById("energiaArv").textContent = energia;
-
-      localStorage.setItem("minuLoom", JSON.stringify({
-        loom: loom,
-        nimi: nimi,
-        toit: toit,
-        tuju: tuju,
-        energia: energia
-      }));
-    }
-
-    function teata(tekst) {
-      document.getElementById("teade").textContent = tekst;
-    }
-
-    function toida() {
-      toit = Math.min(100, toit + 20);
-      teata(nimi + " sai süüa! 🍎");
-      uuenda();
-    }
-
-    function mangi() {
-      if (energia < 15 || toit < 10) {
-        teata("Loom on liiga väsinud või näljane!");
-        return;
-      }
-
-      tuju = Math.min(100, tuju + 20);
-      energia = Math.max(0, energia - 15);
-      toit = Math.max(0, toit - 10);
-
-      teata(nimi + " mängis rõõmsalt! 🎾");
-      uuenda();
-    }
-
-    function maga() {
-      energia = Math.min(100, energia + 30);
-      toit = Math.max(0, toit - 5);
-
-      teata(nimi + " magas hästi! 💤");
-      uuenda();
-    }
-
-    function uusMang() {
-      localStorage.removeItem("minuLoom");
-      location.reload();
-    }
-
-    // Laadime varem salvestatud mängu
-    try {
-      const salvestus = JSON.parse(
-        localStorage.getItem("minuLoom")
+  if (isCat) {
+    // Kassi kõrvad
+    for (const x of [-0.47, 0.47]) {
+      const ear = new THREE.Mesh(
+        new THREE.ConeGeometry(0.28, 0.60, 3),
+        material(fur)
       );
+      ear.position.set(x, 0.55, 0);
+      ear.rotation.y = Math.PI / 4;
+      head.add(ear);
 
-      if (salvestus && salvestus.nimi) {
-        loom = salvestus.loom;
-        nimi = salvestus.nimi;
-        toit = salvestus.toit;
-        tuju = salvestus.tuju;
-        energia = salvestus.energia;
-
-        document.getElementById("algus")
-          .classList.add("peidetud");
-        document.getElementById("mang")
-          .classList.remove("peidetud");
-
-        uuenda();
-      }
-    } catch (viga) {
-      localStorage.removeItem("minuLoom");
+      const inside = new THREE.Mesh(
+        new THREE.ConeGeometry(0.17, 0.38, 3),
+        material(pink)
+      );
+      inside.position.set(x, 0.55, 0.13);
+      inside.rotation.y = Math.PI / 4;
+      head.add(inside);
     }
-  </script>
+
+    // Triibud laubal
+    for (const x of [-0.23, 0, 0.23]) {
+      sphere(head, dark, x, 0.47, 0.39,
+        0.05, 0.13, 0.035);
+    }
+
+    // Vurrud
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const y = -0.18 - i * 0.065;
+
+        curveLine(head, 0x76544c, [
+          [side * 0.22, y, 0.62],
+          [side * 0.50, y + 0.03, 0.60],
+          [side * 0.82, y + (1 - i) * 0.07, 0.48]
+        ], 0.008);
+      }
+    }
+  } else {
+    // Koera lontis kõrvad
+    for (const x of [-0.68, 0.68]) {
+      const ear = sphere(head, dark, x, 0.06, 0,
+        0.25, 0.48, 0.23);
+
+      ear.rotation.z = x < 0 ? 0.35 : -0.35;
+    }
+  }
+
+  // Suured silmad
+  eyes = [];
+
+  for (const x of [-0.28, 0.28]) {
+    const eye = new THREE.Group();
+    eye.position.set(x, 0.11, 0.54);
+    head.add(eye);
+
+    sphere(eye, 0x251d2b, 0, 0, 0.04,
+      0.135, 0.17, 0.09);
+
+    sphere(eye, 0xffffff, -0.04, 0.065, 0.13,
+      0.04, 0.05, 0.025);
+
+    eyes.push(eye);
+
+    sphere(head, pink, x * 1.63, -0.18, 0.43,
+      0.13, 0.07, 0.04);
+  }
+
+  // Koon ja nina
+  if (isCat) {
+    sphere(head, cream, -0.14, -0.21, 0.55,
+      0.20, 0.14, 0.13);
+
+    sphere(head, cream, 0.14, -0.21, 0.55,
+      0.20, 0.14, 0.13);
+
+    sphere(head, pink, 0, -0.15, 0.71,
+      0.11, 0.075, 0.05);
+  } else {
+    sphere(head, cream, 0, -0.20, 0.56,
+      0.35, 0.25, 0.25);
+
+    sphere(head, 0x30252c, 0, -0.12, 0.80,
+      0.16, 0.10, 0.08);
+  }
+
+  // Liikuv suu närimise jaoks
+  mouth = new THREE.Group();
+  mouth.position.set(0, -0.32, isCat ? 0.68 : 0.76);
+  head.add(mouth);
+
+  sphere(mouth, 0x71434b, 0, 0, 0,
+    0.13, 0.035, 0.025);
+
+  sphere(mouth, pink, 0, -0.03, 0.015,
+    0.07, 0.035, 0.025);
+
+  // Kaelarihm
+  const collar = new THREE.Mesh(
+    new THREE.TorusGeometry(0.48, 0.06, 10, 40),
+    material(isCat ? 0xe75d96 : 0x5792df)
+  );
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 1.39, 0.15);
+  character.add(collar);
+
+  // Kuldne nimesilt
+  sphere(character, 0xffd45e, 0, 1.31, 0.65,
+    0.12, 0.15, 0.05);
+
+  // Liikuv saba
+  tail = new THREE.Group();
+  tail.position.set(0.48, 0.67, -0.37);
+  character.add(tail);
+
+  curveLine(tail, fur, [
+    [0, 0, 0],
+    [0.24, 0.18, -0.08],
+    [0.40, 0.44, -0.12],
+    [0.37, 0.62, -0.13]
+  ], isCat ? 0.13 : 0.16);
+
+  sphere(tail, dark, 0.37, 0.62, -0.13,
+    0.14, 0.14, 0.14);
+
+  // Müts
+  hat = new THREE.Group();
+  hat.position.set(0, 0.69, 0);
+  head.add(hat);
+
+  cylinder(hat, 0x60418c, 0.43, 0.43, 0.09,
+    0, 0, 0);
+
+  cylinder(hat, 0x8059b1, 0.25, 0.32, 0.42,
+    0, 0.24, 0);
+
+  hat.visible = data.hatOwned && data.hatOn;
+}
+
+// ---------------------------------
+// Animatsioonide 3D-esemed
+// ---------------------------------
+function createProps() {
+  // Toidukauss
+  bowl = new THREE.Group();
+  scene.add(bowl);
+
+  cylinder(bowl, 0xe96b9f, 0.48, 0.38, 0.16,
+    0, 0.10, 0);
+
+  cylinder(bowl, 0xffd2a4, 0.38, 0.38, 0.015,
+    0, 0.19, 0);
+
+  foodPieces = [];
+
+  for (let i = 0; i < 9; i++) {
+    const a = i * Math.PI * 2 / 9;
+    const r = i % 2 === 0 ? 0.25 : 0.15;
+
+    const piece = sphere(bowl, 0x9a683a,
+      Math.cos(a) * r,
+      0.23,
+      Math.sin(a) * r,
+      0.07, 0.05, 0.07
+    );
+
+    foodPieces.push(piece);
+  }
+
+  bowl.position.set(0, 0.04, 1.3);
+  bowl.visible = false;
+
+  // Mängupall
+  ballObject = sphere(scene, 0x53a6f1,
+    0, 0.26, 1.4, 0.25, 0.25, 0.25);
+
+  // Palli värvilised laigud
+  const stripe = new THREE.Mesh(
+    new THREE.TorusGeometry(0.23, 0.025, 8, 32),
+    material(0xffffff)
+  );
+  ballObject.add(stripe);
+  ballObject.visible = false;
+
+  // Pehme magamisase
+  bed = new THREE.Group();
+  scene.add(bed);
+
+  sphere(bed, 0xbfa7ed, 0, 0.14, 0,
+    1.35, 0.19, 0.95);
+
+  sphere(bed, 0xe8dcff, 0, 0.23, 0,
+    1.08, 0.10, 0.75);
+
+  bed.position.set(0, 0, 0);
+  bed.visible = false;
+
+  // Hõljuvad südamed
+  const heartShape = new THREE.Shape();
+  heartShape.moveTo(0, -0.2);
+  heartShape.bezierCurveTo(-0.4, 0.05, -0.3, 0.4, 0, 0.17);
+  heartShape.bezierCurveTo(0.3, 0.4, 0.4, 0.05, 0, -0.2);
+
+  const heartGeometry = new THREE.ShapeGeometry(heartShape);
+
+  hearts = [];
+
+  for (let i = 0; i < 7; i++) {
+    const heart = new THREE.Mesh(
+      heartGeometry,
+      new THREE.MeshBasicMaterial({
+        color: i % 2 ? 0xff668f : 0xffa4bd,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false
+      })
+    );
+
+    scene.add(heart);
+    heart.visible = false;
+    hearts.push(heart);
+  }
+
+  // Seebimullid
+  bubbles = [];
+
+  for (let i = 0; i < 20; i++) {
+    const bubble = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 16, 12),
+      new THREE.MeshPhysicalMaterial({
+        color: i % 2 ? 0xc7e8ff : 0xffffff,
+        transparent: true,
+        opacity: 0.6,
+        roughness: 0.1,
+        metalness: 0.1,
+        clearcoat: 1,
+        depthWrite: false
+      })
+    );
+
+    const size = 0.09 + (i % 5) * 0.025;
+    bubble.scale.setScalar(size);
+    scene.add(bubble);
+    bubble.visible = false;
+    bubbles.push(bubble);
+  }
+}
+
+// ---------------------------------
+// 3D-maailma käivitamine
+// ---------------------------------
+function init3D() {
+  if (initialized) return;
+  initialized = true;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf9e6f0);
+
+  camera = new THREE.PerspectiveCamera(
+    42, 1, 0.1, 100
+  );
+
+  camera.position.set(0, 1.65, 6);
+  camera.lookAt(0, 1.22, 0);
+
+  renderer = new THREE.WebGLRenderer({
+    antialias: true
+  });
+
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+  );
+
+  area.appendChild(renderer.domElement);
+
+  // Valgustus
+  scene.add(new THREE.HemisphereLight(
+    0xffffff, 0xe7b2d1, 2.5
+  ));
+
+  const light = new THREE.DirectionalLight(
+    0xffffff, 2.2
+  );
+  light.position.set(3, 5, 5);
+  scene.add(light);
+
+  // Ümmargune põrand
+  const floor = cylinder(scene, 0xffffff,
+    1.8, 1.85, 0.18, 0, -0.16, 0);
+
+  createAnimal();
+  createProps();
+
+  function resize() {
+    const w = area.clientWidth;
+    const h = area.clientHeight;
+
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Hiire ja sõrmega pööramine
+  area.addEventListener("pointerdown", e => {
+    dragging = true;
+    previousX = e.clientX;
+    area.setPointerCapture(e.pointerId);
+  });
+
+  area.addEventListener("pointermove", e => {
+    if (!dragging) return;
+
+    angle += (e.clientX - previousX) * 0.012;
+    previousX = e.clientX;
+  });
+
+  area.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  area.addEventListener("pointercancel", () => {
+    dragging = false;
+  });
+
+  renderer.setAnimationLoop(animate);
+}
+
+// ---------------------------------
+// Tegevuste ajastamine
+// ---------------------------------
+const durations = {
+  feed: 3.2,
+  play: 3.0,
+  sleep: 3.6,
+  pet: 2.6,
+  wash: 3.2
+};
+
+function busy() {
+  return currentAction !== null;
+}
+
+function beginAction(type, finish) {
+  if (busy()) return;
+
+  currentAction = {
+    type,
+    start: performance.now(),
+    duration: durations[type] * 1000,
+    finish
+  };
+
+  // Takistame mitut tegevust korraga
+  document.querySelectorAll("#actions button")
+    .forEach(btn => btn.disabled = true);
+
+  $("restart").disabled = true;
+  $("buyHat").disabled = true;
+  $("toggleHat").disabled = true;
+}
+
+function finishAction() {
+  if (!currentAction) return;
+
+  const finish = currentAction.finish;
+  currentAction = null;
+
+  bowl.visible = false;
+  ballObject.visible = false;
+  bed.visible = false;
+
+  hearts.forEach(h => h.visible = false);
+  bubbles.forEach(b => b.visible = false);
+
+  document.querySelectorAll("#actions button")
+    .forEach(btn => btn.disabled = false);
+
+  $("restart").disabled = false;
+
+  finish();
+  update();
+}
+
+// ---------------------------------
+// Pidev animatsioon
+// ---------------------------------
+function animate(time) {
+  const t = time / 1000;
+
+  // Algolek: loom hingab ja liputab saba
+  character.position.set(0, Math.sin(t * 2) * 0.035, 0);
+  character.rotation.set(0, angle, 0);
+
+  head.rotation.set(0, 0, Math.sin(t * 1.7) * 0.035);
+  tail.rotation.z = Math.sin(t * 5) * 0.20;
+  mouth.scale.y = 1;
+
+  eyes.forEach(eye => eye.scale.y = 1);
+
+  if (currentAction) {
+    const a = currentAction;
+    const progress = Math.min(
+      1, (time - a.start) / a.duration
+    );
+
+    // 0 alguses, 1 keskel, 0 lõpus
+    const strength = Math.sin(Math.PI * progress);
+
+    // TOITMINE
+    if (a.type === "feed") {
+      bowl.visible = true;
+
+      head.rotation.x = 0.60 * strength;
+      character.position.z = 0.08 * strength;
+
+      // Närimisliigutus
+      if (progress > 0.15 && progress < 0.85) {
+        mouth.scale.y =
+          1 + Math.abs(Math.sin(t * 16)) * 3;
+        head.rotation.x += Math.sin(t * 16) * 0.035;
+      }
+
+      // Toidutükid kaovad söömise käigus
+      const eaten = Math.floor(progress * 9);
+      foodPieces.forEach((piece, i) => {
+        piece.visible = i >= eaten;
+      });
+    }
+
+    // PALLIGA MÄNGIMINE
+    if (a.type === "play") {
+      ballObject.visible = true;
+
+      // Pall liigub edasi-tagasi ja põrkab
+      ballObject.position.x = Math.sin(t * 4) * 0.85;
+      ballObject.position.y =
+        0.27 + Math.abs(Math.sin(t * 6)) * 0.55;
+
+      ballObject.rotation.z += 0.045;
+
+      // Loom hüppab
+      character.position.y =
+        Math.abs(Math.sin(t * 8)) * 0.38 * strength;
+
+      head.rotation.z = Math.sin(t * 5) * 0.14;
+      tail.rotation.z = Math.sin(t * 12) * 0.35;
+    }
+
+    // MAGAMINE
+    if (a.type === "sleep") {
+      bed.visible = true;
+
+      // Loom liigub külili magamisasemele
+      character.rotation.z = -1.05 * strength;
+      character.position.x = -0.35 * strength;
+      character.position.y =
+        -0.28 * strength + Math.sin(t * 2) * 0.025;
+
+      // Silmad sulguvad
+      eyes.forEach(eye => {
+        eye.scale.y = 1 - 0.92 * strength;
+      });
+
+      head.rotation.z = -0.10 * strength;
+      tail.rotation.z = Math.sin(t * 1.5) * 0.08;
+    }
+
+    // SILITAMINE
+    if (a.type === "pet") {
+      head.rotation.z = Math.sin(t * 8) * 0.15;
+      tail.rotation.z = Math.sin(t * 11) * 0.35;
+
+      hearts.forEach((heart, i) => {
+        heart.visible = true;
+
+        const phase = (progress * 1.8 + i / 7) % 1;
+        const x = (i - 3) * 0.32;
+
+        heart.position.set(
+          x,
+          0.9 + phase * 2.5,
+          0.8
+        );
+
+        heart.scale.setScalar(
+          (0.45 + phase * 0.3) * strength
+        );
+
+        heart.rotation.z = Math.sin(t * 3 + i) * 0.2;
+      });
+    }
+
+    // PESEMINE
+    if (a.type === "wash") {
+      character.rotation.y =
+        angle + Math.sin(t * 9) * 0.12 * strength;
+
+      head.rotation.z = Math.sin(t * 11) * 0.11;
+
+      bubbles.forEach((bubble, i) => {
+        bubble.visible = true;
+
+        const phase = (progress * 1.8 + i / 20) % 1;
+        const a = i * 2.4;
+
+        bubble.position.set(
+          Math.cos(a) * (0.55 + phase * 0.5),
+          0.25 + phase * 2.6,
+          Math.sin(a) * 0.55 + 0.25
+        );
+
+        bubble.material.opacity =
+          (1 - phase) * 0.65 * strength;
+      });
+    }
+
+    if (progress >= 1) {
+      finishAction();
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ---------------------------------
+// Mängu tegevused
+// ---------------------------------
+function feed() {
+  message(data.name + " sööb toidukausist! 🍎");
+
+  beginAction("feed", () => {
+    data.food = clamp(data.food + 20);
+    data.energy = clamp(data.energy + 5);
+    message(data.name + " sõi kõhu täis!");
+  });
+}
+
+function play() {
+  if (busy()) return;
+
+  if (data.energy < 15 || data.food < 10) {
+    message("Loom on liiga väsinud või näljane!");
+    return;
+  }
+
+  message(data.name + " mängib palliga! 🎾");
+
+  beginAction("play", () => {
+    data.mood = clamp(data.mood + 20);
+    data.energy = clamp(data.energy - 15);
+    data.food = clamp(data.food - 10);
+    data.clean = clamp(data.clean - 5);
+    data.coins += 5;
+
+    message("Lõbus mäng! Teenisid 5 münti! 🪙");
+  });
+}
+
+function sleep() {
+  message(data.name + " läheb magama! 💤");
+
+  beginAction("sleep", () => {
+    data.energy = clamp(data.energy + 30);
+    data.food = clamp(data.food - 5);
+    message(data.name + " magas hästi!");
+  });
+}
+
+function pet() {
+  message(data.name + " naudib silitamist! ❤️");
+
+  beginAction("pet", () => {
+    data.mood = clamp(data.mood + 10);
+    message(data.name + " on nüüd rõõmsam!");
+  });
+}
+
+function wash() {
+  message(data.name + " võtab mullivanni! 🛁");
+
+  beginAction("wash", () => {
+    data.clean = clamp(data.clean + 25);
+    message(data.name + " on nüüd puhas!");
+  });
+}
+
+// ---------------------------------
+// Mütsipood
+// ---------------------------------
+function buyHat() {
+  if (busy() || data.hatOwned) return;
+
+  if (data.coins < 20) {
+    message("Sul ei ole piisavalt münte!");
+    return;
+  }
+
+  data.coins -= 20;
+  data.hatOwned = true;
+  data.hatOn = true;
+
+  message("Ostsid loomale mütsi! 🎩");
+  update();
+}
+
+function toggleHat() {
+  if (busy() || !data.hatOwned) return;
+
+  data.hatOn = !data.hatOn;
+  update();
+}
+
+// ---------------------------------
+// Mängu avamine
+// ---------------------------------
+function showGame() {
+  $("start").classList.add("hidden");
+  $("play").classList.remove("hidden");
+
+  init3D();
+  update();
+}
+
+// ---------------------------------
+// Nuppude ühendamine
+// ---------------------------------
+$("catButton").onclick = () => {
+  data.animal = "cat";
+  $("chosen").textContent = "Valitud: kass";
+};
+
+$("dogButton").onclick = () => {
+  data.animal = "dog";
+  $("chosen").textContent = "Valitud: koer";
+};
+
+$("startButton").onclick = () => {
+  const name = $("petName").value.trim();
+
+  if (!name) {
+    alert("Pane lemmikloomale nimi!");
+    return;
+  }
+
+  data.name = name;
+  showGame();
+};
+
+$("feed").onclick = feed;
+$("game").onclick = play;
+$("sleep").onclick = sleep;
+$("pet").onclick = pet;
+$("wash").onclick = wash;
+
+$("buyHat").onclick = buyHat;
+$("toggleHat").onclick = toggleHat;
+
+$("restart").onclick = () => {
+  if (!confirm("Kas soovid uut mängu alustada?")) {
+    return;
+  }
+
+  localStorage.removeItem(KEY);
+  location.reload();
+};
+
+// ---------------------------------
+// Salvestuse taastamine
+// ---------------------------------
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+
+  if (saved && saved.name) {
+    data = {
+      ...defaultData,
+      ...saved,
+      animal: saved.animal === "dog" ? "dog" : "cat",
+      food: clamp(Number(saved.food ?? 70)),
+      mood: clamp(Number(saved.mood ?? 70)),
+      energy: clamp(Number(saved.energy ?? 70)),
+      clean: clamp(Number(saved.clean ?? 70)),
+      coins: Math.max(0, Number(saved.coins ?? 0)),
+      hatOwned: Boolean(saved.hatOwned),
+      hatOn: Boolean(saved.hatOwned && saved.hatOn)
+    };
+
+    showGame();
+    message("Salvestatud mäng laaditi!");
+  }
+} catch (error) {
+  console.error("Salvestuse laadimise viga:", error);
+}
+</script>
 </body>
 </html>
