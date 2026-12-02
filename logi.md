@@ -33,3 +33,7 @@ Tegevus: Create AGENTS.md
 ## 02.12.2026 08:21 UTC
 Autor: kaidipaluoja
 Tegevus: Add project work rules to AGENTS.md
+
+## 02.12.2026 13:26 UTC
+Autor: kaidipaluoja
+Tegevus: Update index.html
