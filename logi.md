@@ -29,3 +29,7 @@ Tegevus: Update README.md
 ## 02.12.2026 08:20 UTC
 Autor: kaidipaluoja
 Tegevus: Create AGENTS.md
+
+## 02.12.2026 08:21 UTC
+Autor: kaidipaluoja
+Tegevus: Add project work rules to AGENTS.md
